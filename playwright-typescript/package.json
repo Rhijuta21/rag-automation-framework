@@ -1,0 +1,9 @@
+{
+  "name": "@rag-automation/playwright-typescript",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "typescript": "^5.7.2"
+  }
+}

@@ -1,0 +1,11 @@
+node_modules/
+target/
+test-results/
+playwright-report/
+allure-results/
+*.class
+.env
+.env.*
+database-validation/anythingllm-snapshot.db
+database-validation/anythingllm-snapshot.db-wal
+database-validation/anythingllm-snapshot.db-shm

@@ -1,0 +1,25 @@
+name: Set up AnythingLLM
+description: >
+  Starts AnythingLLM from its official prebuilt image (no from-source build
+  needed -- AnythingLLM publishes a real image, unlike the banking project's
+  ParaBank), then runs provision-anythingllm.mjs to enable multi-user mode,
+  mark onboarding complete, configure and download the built-in Lemonade
+  LLM engine, create the fixture workspace with its two pre-embedded
+  documents, and issue the admin API key -- all via pure REST API calls,
+  confirmed live to need no browser automation anywhere in the flow.
+  Exports ANYTHINGLLM_ADMIN_API_KEY to the job environment so every later
+  step's test run picks it up automatically. Shared by all CI workflows so
+  the boot sequence is defined exactly once.
+
+runs:
+  using: composite
+  steps:
+    - name: Start AnythingLLM
+      shell: bash
+      run: docker compose -f docker/docker-compose.yml up -d --wait --wait-timeout 120
+
+    - name: Provision AnythingLLM (multi-user, onboarding, LLM engine, fixtures, API key)
+      shell: bash
+      run: |
+        node docker/provision-anythingllm.mjs | tee provision.log
+        grep '^ANYTHINGLLM_ADMIN_API_KEY=' provision.log >> "$GITHUB_ENV"

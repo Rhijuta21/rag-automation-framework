@@ -1,0 +1,114 @@
+name: Nightly Regression
+
+# The expensive, thorough run: every workflow across all three Playwright
+# browser projects plus both Selenium browsers, once a day rather than on
+# every push -- cross-browser coverage matters, but paying its full cost on
+# every PR doesn't (especially here, where each run also pays the cost of
+# downloading and running a local LLM). Each matrix entry gets its own
+# AnythingLLM container (a separate job = a separate runner = a separate
+# docker compose stack). Also runs the AI failure analyzer over whatever
+# failed, uploaded as a build artifact either way (ANTHROPIC_API_KEY is
+# optional -- see ai-agentic-testing/README.md for the offline fallback).
+on:
+  schedule:
+    - cron: '0 3 * * *' # 03:00 UTC daily
+  workflow_dispatch:
+
+jobs:
+  playwright-cross-browser:
+    name: Playwright (${{ matrix.project }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install Playwright browsers
+        working-directory: playwright-typescript
+        run: npx playwright install --with-deps ${{ matrix.project }}
+
+      - name: Set up AnythingLLM
+        uses: ./.github/actions/setup-anythingllm
+
+      - name: Run Playwright workflow + DB validation tests
+        working-directory: playwright-typescript
+        run: npx playwright test --project=${{ matrix.project }} --reporter=json,html
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results.json
+        continue-on-error: true
+        id: tests
+
+      - name: Analyze any failures
+        if: always()
+        run: node ai-agentic-testing/src/failureAnalyzer.ts playwright-typescript/test-results.json playwright-typescript/failure-analysis.md
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        continue-on-error: true
+
+      - name: Upload Playwright report + failure analysis
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ matrix.project }}
+          path: |
+            playwright-typescript/playwright-report/
+            playwright-typescript/failure-analysis.md
+          retention-days: 30
+
+      - name: Tear down AnythingLLM
+        if: always()
+        run: docker compose -f docker/docker-compose.yml down -v
+
+      - name: Fail the job if tests failed
+        if: steps.tests.outcome == 'failure'
+        run: exit 1
+
+  selenium-cross-browser:
+    name: Selenium Java (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chrome, firefox]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up AnythingLLM
+        uses: ./.github/actions/setup-anythingllm
+
+      - name: Run Selenium workflow + DB validation tests
+        working-directory: selenium-java
+        run: mvn --batch-mode --no-transfer-progress test -Dbrowser=${{ matrix.browser }}
+
+      - name: Upload screenshots + Surefire reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: selenium-java-results-${{ matrix.browser }}
+          path: |
+            selenium-java/target/screenshots/
+            selenium-java/target/surefire-reports/
+          retention-days: 30
+
+      - name: Tear down AnythingLLM
+        if: always()
+        run: docker compose -f docker/docker-compose.yml down -v

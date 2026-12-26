@@ -1,0 +1,47 @@
+name: PR Checks
+
+# Fast, no-Docker feedback on every push/PR: does everything still compile
+# and type-check? This is deliberately separate from e2e-tests.yml (which
+# needs the full Jellyfin + Homestead stack and takes several minutes) so a
+# typo gets caught in under a minute, not after a slow environment boot.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  typecheck-typescript:
+    name: TypeScript type-check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Type-check playwright-typescript (and the database-validation module it imports)
+        run: npx tsc --noEmit -p playwright-typescript/tsconfig.json
+
+      - name: Type-check api-tests
+        run: npx tsc --noEmit -p api-tests/tsconfig.json
+
+  compile-java:
+    name: Maven compile
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Compile main and test sources
+        working-directory: selenium-java
+        run: mvn --batch-mode --no-transfer-progress test-compile

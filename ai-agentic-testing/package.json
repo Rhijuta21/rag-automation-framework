@@ -1,0 +1,9 @@
+{
+  "name": "@rag-automation/ai-agentic-testing",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "analyze": "node src/failureAnalyzer.ts"
+  }
+}

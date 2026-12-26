@@ -1,0 +1,6 @@
+{
+  "name": "@rag-automation/database-validation",
+  "private": true,
+  "type": "module",
+  "main": "db.ts"
+}
