@@ -23,3 +23,4 @@ runs:
       run: |
         node docker/provision-anythingllm.mjs | tee provision.log
         grep '^ANYTHINGLLM_ADMIN_API_KEY=' provision.log >> "$GITHUB_ENV"
+        grep '^ANYTHINGLLM_ADMIN_PASSWORD=' provision.log >> "$GITHUB_ENV"

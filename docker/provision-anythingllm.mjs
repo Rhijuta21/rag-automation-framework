@@ -386,6 +386,13 @@ async function main() {
   log(`  API key: ${apiKey}`);
   log('');
   console.log(`ANYTHINGLLM_ADMIN_API_KEY=${apiKey}`);
+  // Unlike the API key (freshly generated per run), the admin password is
+  // a fixed, non-randomized value this script itself always sets --
+  // printed here in the same KEY=value format so setup-anythingllm's
+  // composite action can export it into $GITHUB_ENV the same way, since
+  // config.ts/ConfigReader deliberately carry no real credential as a
+  // fallback default (see docs) and otherwise have no way to know it in CI.
+  console.log(`ANYTHINGLLM_ADMIN_PASSWORD=${ADMIN_PASSWORD}`);
 }
 
 main().catch((err) => {
