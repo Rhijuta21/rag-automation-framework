@@ -1,0 +1,103 @@
+/* AnythingLLM -- custom theme (2026 redesign).
+   Jellyfin taught us these design-token overrides need checking for how
+   the host sets them: AnythingLLM defines --theme-* purely in its own
+   stylesheet (:root for the default/dark theme, [data-theme="light"]
+   for the light override) -- no inline style fight this time, but
+   !important is still added defensively since this file is appended
+   after the app's own stylesheet rather than guaranteed to win on
+   selector specificity alone. */
+
+:root {
+  /* Default (dark) theme -- cool teal/emerald accent */
+  --theme-bg-primary: #0c1210 !important;
+  --theme-bg-secondary: #141c1a !important;
+  --theme-bg-sidebar: #0c1210 !important;
+  --theme-bg-container: #0c1210 !important;
+  --theme-bg-chat: #141c1a !important;
+  --theme-bg-chat-input: #1c2622 !important;
+  --theme-text-primary: #eef5f2 !important;
+  --theme-text-secondary: rgba(238, 245, 242, 0.62) !important;
+  --theme-placeholder: #5f6f6a !important;
+
+  --theme-sidebar-item-default: rgba(45, 212, 191, 0.08) !important;
+  --theme-sidebar-item-selected: rgba(45, 212, 191, 0.22) !important;
+  --theme-sidebar-item-hover: #233933 !important;
+  --theme-sidebar-subitem-default: rgba(45, 212, 191, 0.05) !important;
+  --theme-sidebar-subitem-selected: rgba(45, 212, 191, 0.12) !important;
+  --theme-sidebar-thread-selected: rgba(45, 212, 191, 0.12) !important;
+  --theme-sidebar-subitem-hover: rgba(45, 212, 191, 0.08) !important;
+  --theme-sidebar-border: rgba(45, 212, 191, 0.14) !important;
+  --theme-sidebar-item-workspace-active: #2dd4bf !important;
+  --theme-sidebar-item-workspace-inactive: #8fb3ac !important;
+
+  --theme-chat-input-border: #2a3e38 !important;
+  --theme-action-menu-bg: #1c2622 !important;
+  --theme-action-menu-item-hover: rgba(45, 212, 191, 0.12) !important;
+  --theme-settings-input-bg: #0c1210 !important;
+  --theme-settings-input-text: #eef5f2 !important;
+  --theme-modal-border: #233933 !important;
+
+  --theme-button-primary: #2dd4bf !important;
+  --theme-button-primary-hover: #26332f !important;
+  --theme-button-cta: #5eead4 !important;
+
+  --theme-home-text: #eef5f2 !important;
+  --theme-home-text-secondary: #8fb3ac !important;
+  --theme-home-bg-card: #141c1a !important;
+  --theme-home-bg-button: #1c2622 !important;
+  --theme-home-border: rgba(45, 212, 191, 0.2) !important;
+  --theme-home-button-primary: #2dd4bf !important;
+  --theme-home-button-primary-hover: rgba(45, 212, 191, 0.85) !important;
+  --theme-home-button-secondary: #1c2622 !important;
+  --theme-home-button-secondary-hover: rgba(45, 212, 191, 0.1) !important;
+  --theme-home-button-secondary-text: #eef5f2 !important;
+  --theme-home-button-secondary-hover-text: #2dd4bf !important;
+  --theme-home-update-source: #5eead4 !important;
+
+  --theme-popup-menu-bg: #0c1210 !important;
+}
+
+[data-theme="light"] {
+  --theme-bg-primary: #ffffff !important;
+  --theme-bg-secondary: #ffffff !important;
+  --theme-bg-sidebar: #f2f8f6 !important;
+  --theme-bg-container: #f7fbfa !important;
+  --theme-bg-chat: #ffffff !important;
+  --theme-bg-chat-input: #eef5f2 !important;
+  --theme-text-primary: #0c1210 !important;
+  --theme-text-secondary: #557168 !important;
+
+  --theme-sidebar-item-default: #ffffff !important;
+  --theme-sidebar-item-selected: #cdeae3 !important;
+  --theme-sidebar-item-hover: #e1f0ec !important;
+  --theme-sidebar-subitem-default: #f2f8f6 !important;
+  --theme-sidebar-subitem-selected: #cdeae3 !important;
+  --theme-sidebar-thread-selected: #cdeae3 !important;
+  --theme-sidebar-subitem-hover: #e1f0ec !important;
+  --theme-sidebar-border: #d3e6e0 !important;
+  --theme-sidebar-item-workspace-active: #0f766e !important;
+  --theme-sidebar-item-workspace-inactive: #557168 !important;
+  --theme-sidebar-footer-icon-fill: #557168 !important;
+
+  --theme-chat-input-border: #c6ddd6 !important;
+  --theme-action-menu-bg: #e1f0ec !important;
+  --theme-action-menu-item-hover: #cdeae3 !important;
+  --theme-settings-input-bg: #f2f8f6 !important;
+  --theme-modal-border: #d3e6e0 !important;
+
+  --theme-button-primary: #0f766e !important;
+  --theme-button-primary-hover: #e1f0ec !important;
+  --theme-button-cta: #0d9488 !important;
+
+  --theme-home-bg-card: #eef5f2 !important;
+  --theme-home-bg-button: #e1f0ec !important;
+  --theme-home-button-primary: #0f766e !important;
+  --theme-home-button-primary-hover: rgba(15, 118, 110, 0.85) !important;
+  --theme-home-button-secondary: #dbeee9 !important;
+  --theme-home-button-secondary-hover: #cdeae3 !important;
+  --theme-home-button-secondary-text: #0c1210 !important;
+  --theme-home-button-secondary-hover-text: #0f766e !important;
+  --theme-home-border: rgba(15, 118, 110, 0.25) !important;
+  --theme-home-update-source: #0d9488 !important;
+  --theme-popup-menu-bg: #d8f0ea !important;
+}

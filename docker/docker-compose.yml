@@ -6,10 +6,14 @@ name: rag-automation-framework
 # LLM engine (ENABLE_BUILT_IN_LLM=true) runs entirely inside this one
 # container on CPU -- no separate Ollama service, no paid API key, and no
 # second container to orchestrate/provision, which matters directly for a
-# reproducible CI pipeline.
+# reproducible CI pipeline. We still build a thin local wrapper (see
+# ./Dockerfile) that layers our own UI customizations on top of it.
 services:
   anythingllm:
-    image: mintplexlabs/anythingllm:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: anythingllm-qa:latest
     container_name: rag-qa-anythingllm
     cap_add:
       - SYS_ADMIN
